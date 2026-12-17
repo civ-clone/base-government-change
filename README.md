@@ -34,7 +34,9 @@ governments and numbers:
 - `lib/anarchyDuration`: `forCause(cause)` and `randomDuration(min, max, rng)`, for `AnarchyDuration` rules.
 - `lib/availability`: `availabilityRulesFor(entry, …)` and `deriveAvailabilityRules(…)`, the `Availability` rule a
   requirement entry ("government requires advances") is played by.
-- `lib/changed`: `emitGovernmentChanged`, `hasPlayerWorld` and `clearYieldCaches`, for `Changed` rules.
+- `lib/changed`: `emitGovernmentChanged`, `hasPlayerWorld` and `clearYieldCaches`, for `Changed` rules. The engine's
+  `player:government:changed` carries the player, the government it has now and the one it had before (`null` for its
+  first), which are of the same class when the same government is set again.
 - `lib/governedBy`: `governedBy(player, governments, …)`, whether a player has one of `governments` (no, when the
   player has none), for rules that depend on the government.
 

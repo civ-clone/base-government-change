@@ -25,6 +25,8 @@ import Advance from '@civ-clone/core-science/Advance';
 import AdvanceRegistry from '@civ-clone/core-science/AdvanceRegistry';
 import AnarchyDuration from '../Rules/AnarchyDuration';
 import Availability from '@civ-clone/core-government/Rules/Availability';
+import AvailableGovernmentRegistry from '@civ-clone/core-government/AvailableGovernmentRegistry';
+import Changed from '@civ-clone/core-government/Rules/Changed';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import ChooseGovernment from '@civ-clone/base-player-action-choose-government/ChooseGovernment';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -39,6 +41,7 @@ import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import PlayerWorldRegistry from '@civ-clone/core-player-world/PlayerWorldRegistry';
 import Revolution from '@civ-clone/base-player-action-revolution/Revolution';
 import RevolutionTerms from '../Rules/RevolutionTerms';
+import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import addPlayerGovernment from '../lib/playerGovernment';
 import { availabilityRulesFor } from '../lib/availability';
 import { expect } from 'chai';
@@ -468,19 +471,38 @@ describe('the duration helpers', (): void => {
 });
 
 describe('the change helpers', (): void => {
-  it('emit player:government:changed with the player and the government', (): void => {
+  it('emit player:government:changed with the government set and the one before it', (): void => {
     const engine = new Engine(),
       { player } = setUp(),
-      government = new Later(),
+      rules = new RuleRegistry(),
+      playerGovernment = new PlayerGovernment(
+        player,
+        new AvailableGovernmentRegistry(),
+        rules
+      ),
+      [first, second, again] = [new Later(), new Interim(), new Interim()],
       seen: unknown[][] = [];
 
+    rules.register(new Changed(new Effect(emitGovernmentChanged(engine))));
     engine.on('player:government:changed', (...args: unknown[]) =>
       seen.push(args)
     );
 
-    emitGovernmentChanged(engine)(player, government);
+    [first, second, again].forEach((government) =>
+      playerGovernment.set(government)
+    );
 
-    expect(seen).to.deep.equal([[player, government]]);
+    expect(seen.length).equal(3);
+    [
+      [first, null],
+      [second, first],
+      // The same government set again is told too, with the one before it to compare.
+      [again, second],
+    ].forEach(([government, previous], index) => {
+      expect(seen[index][0]).equal(player);
+      expect(seen[index][1]).equal(government);
+      expect(seen[index][2]).equal(previous);
+    });
   });
 
   it('say a player has no world while none exists, and rethrow anything else', (): void => {
