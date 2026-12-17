@@ -6,11 +6,24 @@ import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldReg
 
 /** The effects and criteria of the `Changed` rules, which run when a player's government changes. */
 
-/** Tells the engine's listeners (`player:government:changed`). */
+/**
+ * Tells the engine's listeners (`player:government:changed`) of the government the player has now, and the one it had
+ * before: `null` for its first.
+ */
 export const emitGovernmentChanged =
-  (engine: Engine): ((player: Player, government: Government) => void) =>
-  (player: Player, government: Government): void => {
-    engine.emit('player:government:changed', player, government);
+  (
+    engine: Engine
+  ): ((
+    player: Player,
+    government: Government,
+    previous: Government | null
+  ) => void) =>
+  (
+    player: Player,
+    government: Government,
+    previous: Government | null
+  ): void => {
+    engine.emit('player:government:changed', player, government, previous);
   };
 
 /** Whether the player has a world of their own: `false` while none exists, as for a player still being set up. */
